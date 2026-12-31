@@ -1,0 +1,6 @@
+- Stack: TanStack Start (React + Node server functions) with SQL Server via `mssql`. Server-only code lives in `src/server/*.server.ts` and is loaded with `await import(...)` inside server functions.
+- The database is shared with another application. Every object belongs in the `purchase_ledger` schema; never create, read or change anything in `dbo`.
+- Schema changes go in `database/schema.sql`, which runs at every start and must stay idempotent.
+- Access is enforced on the server with `requireAuth`, `requireActive` and `requireAdmin` (`src/lib/auth-middleware.ts`). Anything touching purchases or files needs at least `requireActive`.
+- Role and suspension changes run under a table lock that re-checks the caller, to prevent losing the last administrator.
+- AI features call OpenAI only from `src/lib/ai.functions.ts` through `src/server/ai.server.ts`, which keeps the key on the server.
